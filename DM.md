@@ -68,7 +68,12 @@
 - [ ] 客户端签名 SDK(设备指纹 + HMAC)
 
 ### 客户端(星链云)
-- [ ] **阶段一 · 品牌 + 出包流水线**:品牌化(名字/图标/包名)、子模块 HTTPS 适配、调好 GitHub Actions,出第一个可安装测试包
+- [ ] **阶段一 · 品牌 + 出包流水线**
+  - [x] 导入 FlClash 基座到仓库根 + 子模块 HTTPS 适配
+  - [x] Android 品牌化(名字=星链云 / 包名=com.xlcloud.app / v1.0.0+1)
+  - [ ] 图标替换(用 ConFigOss 图标)
+  - [ ] Windows 品牌化
+  - [ ] GitHub Actions 出包流水线(编译 → 出第一个可安装测试包) ← 进行中
 - [ ] **阶段二 · 账号系统**:接入 ConFigOss、登录/注册/改密码/邀请码、对接 v2board
 - [ ] **阶段三 · 隐藏入口 + 加固**:移除所有订阅入口、接保护网关、客户端加固、出站 UA 伪装
 - [ ] **阶段四 · 完善**:我的页面各功能、更新检查、客服
@@ -80,3 +85,6 @@
   - 服务端保护网关骨架完成并上传(`server/`)。
   - 固定客户端→网关 UA 为 `NetFlow-xlcloud`。
   - 建立本进度文档(DM)。
+  - 阶段一:导入 FlClash 基座(concord-net v0.9.5)到仓库根,子模块(Clash.Meta/prism_ui)改 HTTPS。
+  - 阶段一:Android 品牌化(星链云 / com.xlcloud.app / v1.0.0+1)。
+  - 下一步:写出包 GitHub Actions(需按 Actions 日志迭代几轮)。
