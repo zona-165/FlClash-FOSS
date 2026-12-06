@@ -94,4 +94,6 @@
   - 阶段一:Windows 便携版首次编译成功,zip **已发布**(tag windows-test)。
   - 阶段一:替换为星链云图标(自适应图标居中留安全区,圆/方/squircle 各形状完整)。
   - 阶段一:带新图标 Android apk 编译成功并发布(commit e443198)。**阶段一出包目标达成**(Android+Windows 均可自动出包)。
-  - 待办:release 累积了多版本 asset(文件名含 commit hash),后续让 workflow 发布前清旧包。
+  - 修复:版本间安装冲突——改用 CI 缓存的固定 keystore 签名(密钥不入库),包名转正 `com.xlcloud.app`,workflow 发布前自动清旧 asset。
+  - 验证:与原版 FlClash(com.follow.clash)可共存——权限/provider/action 均用 `${applicationId}`,无 sharedUserId,无硬编码冲突点。
+  - ⚠️ 测试签名(密码 xlcloud-signing)仅供测试;正式发布前换成保密的正式 keystore(走 GitHub secret)。
