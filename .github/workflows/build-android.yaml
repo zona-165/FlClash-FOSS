@@ -91,12 +91,12 @@ jobs:
           XLCLOUD_KEY_ALIAS: xlcloud
           XLCLOUD_STORE_PASSWORD: xlcloud-signing
           XLCLOUD_KEY_PASSWORD: xlcloud-signing
-        run: dart tool/package.dart android -v
+        run: dart tool/package.dart android --arch universal -v
 
       - name: Inspect APK (包名/签名诊断)
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          APK=$(ls dist/*arm64*.apk 2>/dev/null | head -1)
+          APK=$(ls dist/*.apk 2>/dev/null | head -1)
           echo "APK = $APK"
           "$BT/aapt" dump badging "$APK" 2>/dev/null | grep -E "^package:|sdkVersion:|targetSdkVersion:|application-label:" | head
           echo "--- signer ---"
