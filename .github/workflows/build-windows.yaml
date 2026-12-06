@@ -1,0 +1,78 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'windows/**'
+      - 'core/**'
+      - 'plugins/**'
+      - 'services/**'
+      - 'tool/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-windows.yaml'
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  GO_VERSION: '1.27.1'
+
+jobs:
+  windows:
+    name: Build Windows (星链云)
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (含子模块)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Enable git long paths
+        run: git config --global core.longpaths true
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Fetch CA certificates
+        shell: bash
+        run: |
+          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
+          mkdir -p "$(dirname "$bundle")"
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/cacert.pem"
+
+      # 先只出便携版 zip, 免 Inno Setup 依赖; installer exe 后续再加
+      - name: Build Windows (zip)
+        run: dart tool/package.dart windows --targets zip -v
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xlcloud-windows-zip
+          path: ./dist
+          overwrite: true
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-test
+          name: 星链云 Windows 测试包 (阶段一)
+          body: |
+            Windows 便携版 zip,解压即用(当前仍是原版 UI)。由 GitHub Actions 自动构建。
+          files: |
+            dist/*.zip
+            dist/**/*.zip
+          make_latest: false
