@@ -161,7 +161,9 @@ class ApplicationState extends ConsumerState<Application> {
           localizationsDelegates: const [
             appLocalizationsDelegate,
             AppUiLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) {
             return buildManagerStack(
