@@ -85,20 +85,22 @@ jobs:
         env:
           KS_PASS: xlcloud-signing
 
-      - name: Setup signing
-        run: |
-          {
-            echo "keyAlias=xlcloud"
-            echo "storePassword=$KS_PASS"
-            echo "keyPassword=$KS_PASS"
-          } >> android/local.properties
-        env:
-          KS_PASS: xlcloud-signing
-
       - name: Build Android (release)
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          XLCLOUD_KEY_ALIAS: xlcloud
+          XLCLOUD_STORE_PASSWORD: xlcloud-signing
+          XLCLOUD_KEY_PASSWORD: xlcloud-signing
         run: dart tool/package.dart android -v
+
+      - name: Inspect APK (包名/签名诊断)
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls dist/*arm64*.apk 2>/dev/null | head -1)
+          echo "APK = $APK"
+          "$BT/aapt" dump badging "$APK" 2>/dev/null | grep -E "^package:|sdkVersion:|targetSdkVersion:|application-label:" | head
+          echo "--- signer ---"
+          "$BT/apksigner" verify --print-certs "$APK" 2>&1 | grep -iE "Signer #1|SHA-256|DN:" | head
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

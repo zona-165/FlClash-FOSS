@@ -14,9 +14,9 @@ val localProperties = Properties().apply {
 }
 
 val releaseStoreFile = file("keystore.jks")
-val releaseStorePassword = localProperties.getProperty("storePassword")
-val releaseKeyAlias = localProperties.getProperty("keyAlias")
-val releaseKeyPassword = localProperties.getProperty("keyPassword")
+val releaseStorePassword = localProperties.getProperty("storePassword") ?: System.getenv("XLCLOUD_STORE_PASSWORD")
+val releaseKeyAlias = localProperties.getProperty("keyAlias") ?: System.getenv("XLCLOUD_KEY_ALIAS")
+val releaseKeyPassword = localProperties.getProperty("keyPassword") ?: System.getenv("XLCLOUD_KEY_PASSWORD")
 val hasReleaseSigning = releaseStoreFile.exists() &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&
