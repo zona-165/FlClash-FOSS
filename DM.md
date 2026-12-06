@@ -71,8 +71,9 @@
 - [ ] **阶段一 · 品牌 + 出包流水线**
   - [x] 导入 FlClash 基座到仓库根 + 子模块 HTTPS 适配
   - [x] Android 品牌化(名字=星链云 / 包名=com.xlcloud.app / v1.0.0+1)
-  - [ ] 图标替换(用 ConFigOss 图标)
-  - [ ] Windows 品牌化
+  - [x] 图标替换(星链云 logo, 自适应图标居中留安全区, 各形状完整显示)
+  - [x] Windows 出包(便携 zip 已发布, tag windows-test)
+  - [ ] Windows 品牌化字符串(窗口标题/产物名 FlClash→星链云)
   - [x] GitHub Actions 出包流水线:编译成功 + 自动发布到 Releases(tag android-test, 3 个 ABI)
   - [ ] 产物文件名改为星链云(当前仍为 FlClash-*.apk)
 - [ ] **阶段二 · 账号系统**:接入 ConFigOss、登录/注册/改密码/邀请码、对接 v2board
@@ -90,3 +91,5 @@
   - 阶段一:Android 品牌化(星链云 / com.xlcloud.app / v1.0.0+1)。
   - 阶段一:出包 GitHub Actions **首次编译成功**(17m56s);配置自动发布 apk 到 Releases。
   - 阶段一:第二次编译成功,apk(arm64/armv7/amd64)**已发布到 Releases**(tag android-test)。出包流水线打通。
+  - 阶段一:Windows 便携版首次编译成功,zip **已发布**(tag windows-test)。
+  - 阶段一:替换为星链云图标(自适应图标居中留安全区,圆/方/squircle 各形状完整)。
