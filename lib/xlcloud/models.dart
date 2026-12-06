@@ -116,3 +116,67 @@ class CommConfig {
     );
   }
 }
+
+/// 可购买套餐（/user/plan/fetch）。价格字段单位为分，展示时除以 100。
+class Plan {
+  const Plan({
+    required this.id,
+    required this.name,
+    required this.content,
+    required this.transferEnable,
+    required this.deviceLimit,
+    required this.prices,
+  });
+
+  final int id;
+  final String name;
+
+  /// 套餐说明（面板填写，可能含 HTML）。
+  final String content;
+
+  /// 流量额度，单位 GB。
+  final int transferEnable;
+
+  /// 设备数限制，null 表示不限。
+  final int? deviceLimit;
+
+  /// 周期 -> 价格(分)。周期 key 即下单所需的 period 值。
+  final Map<String, int> prices;
+
+  /// 展示用周期顺序与中文名。
+  static const periodLabels = <String, String>{
+    'month_price': '月付',
+    'quarter_price': '季付',
+    'half_year_price': '半年付',
+    'year_price': '年付',
+    'two_year_price': '两年付',
+    'three_year_price': '三年付',
+    'onetime_price': '一次性',
+  };
+
+  /// 主展示价格：优先月付，否则取最靠前的可用周期。
+  MapEntry<String, int>? get primaryPrice {
+    for (final key in periodLabels.keys) {
+      final value = prices[key];
+      if (value != null) return MapEntry(key, value);
+    }
+    return null;
+  }
+
+  factory Plan.fromJson(Map<String, dynamic> json) {
+    int? asInt(dynamic value) => (value as num?)?.toInt();
+    final prices = <String, int>{};
+    for (final key in periodLabels.keys) {
+      final value = asInt(json[key]);
+      if (value != null && value >= 0) prices[key] = value;
+    }
+    return Plan(
+      id: asInt(json['id']) ?? 0,
+      name: json['name']?.toString() ?? '',
+      content: json['content']?.toString() ?? '',
+      transferEnable: asInt(json['transfer_enable']) ?? 0,
+      deviceLimit: asInt(json['device_limit']),
+      prices: prices,
+    );
+  }
+}

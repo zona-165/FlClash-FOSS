@@ -141,9 +141,61 @@ class PanelApiClient {
     return _data(await _request('GET', '/user/getSubscribe'));
   }
 
+  /// 可购买套餐列表（/user/plan/fetch）。
+  Future<List<Map<String, dynamic>>> fetchPlans() async {
+    return _dataList(await _request('GET', '/user/plan/fetch'));
+  }
+
+  /// 支付方式（/user/order/getPaymentMethod）。
+  Future<List<Map<String, dynamic>>> getPaymentMethods() async {
+    return _dataList(await _request('GET', '/user/order/getPaymentMethod'));
+  }
+
+  /// 下单（/user/order/save），返回订单号 trade_no。
+  Future<String> saveOrder({
+    required int planId,
+    required String period,
+  }) async {
+    final response = await _request(
+      'POST',
+      '/user/order/save',
+      data: {'plan_id': planId, 'period': period},
+    );
+    final body = response.data;
+    final data = body is Map<String, dynamic> ? body['data'] : body;
+    return data?.toString() ?? '';
+  }
+
+  /// 结账（/user/order/checkout）。返回完整响应体：
+  /// `type` 指示支付方式，`data` 为 true(已支付)/支付链接/二维码参数。
+  Future<Map<String, dynamic>> checkoutOrder({
+    required String tradeNo,
+    required Object method,
+  }) async {
+    final response = await _request(
+      'POST',
+      '/user/order/checkout',
+      data: {'trade_no': tradeNo, 'method': method},
+    );
+    final body = response.data;
+    return body is Map<String, dynamic> ? body : <String, dynamic>{};
+  }
+
   /// 退出登录，清除本地 auth_data。
   void logout() {
     setAuthData(null);
+  }
+
+  List<Map<String, dynamic>> _dataList(Response<dynamic> response) {
+    final body = response.data;
+    final data = body is Map<String, dynamic> ? body['data'] : body;
+    if (data is List) {
+      return [
+        for (final item in data)
+          if (item is Map<String, dynamic>) item,
+      ];
+    }
+    return const [];
   }
 
   Map<String, dynamic> _data(Response<dynamic> response) {

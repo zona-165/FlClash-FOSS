@@ -116,3 +116,6 @@
   - **阶段二里程碑(用户确认):正常登录进主界面——「配置→连面板→登录认证→进应用」整条链路打通。**
   - 待办(登录后):①把订阅接进内核(getSubscribe→写 FlClash profile)让能连代理;②隐藏订阅入口(配置页添加/导入、工具页);③我的页面(套餐/流量/邀请);⑤美化登录页。
   - 工具页清理:去掉「请求」导航项(按 PageLabel.requests 过滤)、去掉整个「其他」区(免责声明+关于+开发者)、常规页去掉「日志与诊断」区;新增「退出账号」(调 account_provider.logout,经 XlcloudGate 回登录页)。
+  - **底部「配置」tab 换成「套餐」**:导航 PageLabel.profiles 的 builder 改为 PlansView(lib/xlcloud/views/plans_page.dart),图标换 layers,文案改「套餐」(l10n_labels)。原配置/订阅导入入口从主界面移除(隐藏订阅入口)。
+  - 套餐页:拉取 /user/plan/fetch 展示套餐卡(名称/价格/流量/设备/说明),购买走 /user/order/save → getPaymentMethod → /user/order/checkout;余额支付即时同步,在线支付用 url_launcher 打开收银台。
+  - **订阅自动注入**:登录成功或已登录启动时,若账号有有效套餐(plan_id 且未过期),自动 getSubscribe→installXlcloudSubscription 写入内核(不跳转配置页),代理页即出现节点。购买成功后 forceResyncSubscription 立即刷新。

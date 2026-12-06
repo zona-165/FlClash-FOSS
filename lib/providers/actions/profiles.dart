@@ -391,6 +391,31 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
+  /// 星链云：登录后把订阅静默注入内核，不跳转配置页。已存在同源订阅则刷新。
+  Future<void> installXlcloudSubscription(
+    String url, {
+    String label = '星链云',
+  }) async {
+    for (final profile in ref.read(profilesProvider)) {
+      if (profile.url == url) {
+        await updateProfile(profile, showLoading: false);
+        return;
+      }
+    }
+    final profile = await globalState.loadingRun(
+      tag: LoadingTag.profiles,
+      () => _download(Profile.normal(label: label, url: url)),
+      title: label,
+    );
+    if (profile == null) return;
+    putProfile(profile);
+    if (profile.id == ref.read(currentProfileIdProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
+  }
+
   /// Ids are taken up front so the list keeps the order of [links]; the share
   /// links among them make up one profile, in the place of the first.
   Future<void> addProfilesFromLinks(List<String> links) async {

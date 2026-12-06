@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_client.dart';
@@ -37,6 +40,8 @@ final xlcloudAccountProvider =
     );
 
 class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
+  bool _subscriptionSynced = false;
+
   @override
   Future<XlcloudAccountState> build() async {
     final session = await XlcloudSession.create();
@@ -74,12 +79,39 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
       comm = null;
     }
 
+    if (session.isLoggedIn) {
+      Future.microtask(syncSubscriptionIfPurchased);
+    }
+
     return XlcloudAccountState(
       api: api,
       session: session,
       loggedIn: session.isLoggedIn,
       commConfig: comm,
     );
+  }
+
+  /// 账号已购买(有有效套餐)时，把订阅静默注入内核，让代理页出现节点。
+  /// 本次会话只执行一次；退出登录后重置，便于再次登录重试。
+  Future<void> syncSubscriptionIfPurchased() async {
+    if (_subscriptionSynced) return;
+    final current = state.asData?.value;
+    if (current == null || !current.loggedIn) return;
+    _subscriptionSynced = true;
+    try {
+      final info = UserInfo.fromJson(await current.api.userInfo());
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final purchased = info.planId != null &&
+          (info.expiredAt == null || info.expiredAt! * 1000 > nowMs);
+      if (!purchased) return;
+      final subscribe = SubscribeInfo.fromJson(await current.api.getSubscribe());
+      if (subscribe.subscribeUrl.isEmpty) return;
+      await ref
+          .read(profilesActionProvider.notifier)
+          .installXlcloudSubscription(subscribe.subscribeUrl);
+    } catch (_) {
+      _subscriptionSynced = false;
+    }
   }
 
   /// 登录/注册成功后调用：持久化 auth_data 并切换到已登录状态。
@@ -90,6 +122,14 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
     }
     await current.session.save(authData: authData);
     state = AsyncData(current.copyWith(loggedIn: true));
+    _subscriptionSynced = false;
+    unawaited(syncSubscriptionIfPurchased());
+  }
+
+  /// 购买成功后强制重新同步订阅（绕过一次性守卫）。
+  Future<void> forceResyncSubscription() async {
+    _subscriptionSynced = false;
+    await syncSubscriptionIfPurchased();
   }
 
   Future<void> logout() async {
@@ -99,6 +139,7 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
     }
     await current.session.clear();
     current.api.logout();
+    _subscriptionSynced = false;
     state = AsyncData(current.copyWith(loggedIn: false));
   }
 }

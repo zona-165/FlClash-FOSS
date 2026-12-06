@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/views.dart';
+import 'package:fl_clash/xlcloud/views/plans_page.dart';
 
 class Navigation implements NavigationPort {
   static Navigation? _instance;
@@ -36,9 +37,9 @@ class Navigation implements NavigationPort {
             : [NavigationItemMode.desktop, NavigationItemMode.moreFull],
       ),
       NavigationItem(
-        glyph: AppGlyphs.profiles,
+        glyph: AppGlyphs.layers,
         label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
+        builder: (_) => const PlansView(),
       ),
       NavigationItem(
         glyph: AppGlyphs.resources,
