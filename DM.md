@@ -97,3 +97,6 @@
   - 修复:版本间安装冲突——改用 CI 缓存的固定 keystore 签名(密钥不入库),包名转正 `com.xlcloud.app`,workflow 发布前自动清旧 asset。
   - 验证:与原版 FlClash(com.follow.clash)可共存——权限/provider/action 均用 `${applicationId}`,无 sharedUserId,无硬编码冲突点。
   - ⚠️ 测试签名(密码 xlcloud-signing)仅供测试;正式发布前换成保密的正式 keystore(走 GitHub secret)。
+  - 修复:安装失败("未安装应用程序")——诊断(workflow Inspect APK 步骤)确认包名/签名正常,真因是 targetSdk=37(非正式版本号,部分设备拒装),已降至 36。
+  - 改为单个 universal 全兼容 APK(约 138MB,含所有 ABI),一个包通装;签名读取改走环境变量(防 Flutter 覆盖 local.properties)。
+  - 注:enableV1Signing=true 在 minSdk24 下 AGP 仍只生成 V2(V1=false);V2 对 Android 7+ 足够,若仍有设备装不上再补 V1 或关 release R8。
