@@ -87,4 +87,4 @@
   - 建立本进度文档(DM)。
   - 阶段一:导入 FlClash 基座(concord-net v0.9.5)到仓库根,子模块(Clash.Meta/prism_ui)改 HTTPS。
   - 阶段一:Android 品牌化(星链云 / com.xlcloud.app / v1.0.0+1)。
-  - 下一步:写出包 GitHub Actions(需按 Actions 日志迭代几轮)。
+  - 阶段一:出包 GitHub Actions **首次编译成功**(17m56s);配置自动发布 apk 到 Releases。

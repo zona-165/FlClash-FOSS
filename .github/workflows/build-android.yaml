@@ -22,6 +22,8 @@ jobs:
   android:
     name: Build Android APK (星链云)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout (含子模块)
         uses: actions/checkout@v4
@@ -75,3 +77,19 @@ jobs:
           name: xlcloud-android-apk
           path: ./dist
           overwrite: true
+
+      - name: List dist
+        run: ls -R dist
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-test
+          name: 星链云 Android 测试包 (阶段一)
+          body: |
+            调试签名测试包,包名 com.xlcloud.app.dev,仅用于验证安装与界面(当前仍是原版 UI,账号/隐藏入口在阶段二三)。
+            由 GitHub Actions 自动构建,每次更新覆盖此发布。
+          files: |
+            dist/*.apk
+            dist/**/*.apk
+          make_latest: true
