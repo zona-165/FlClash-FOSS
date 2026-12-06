@@ -42,11 +42,11 @@
 ### 0. 客户端 UA (固定规范)
 所有「客户端 → 网关」请求统一带以下 User-Agent:
 
-    xlcloud/<version>+<build> (<platform>; <os_version>)
+    NetFlow-xlcloud/<version>+<build> (<platform>; <os_version>)
 
-- 示例: `xlcloud/1.0.0+1 (android; 14)` / `xlcloud/1.0.0+1 (windows; 11)`
+- 示例: `NetFlow-xlcloud/1.0.0+1 (android; 14)` / `NetFlow-xlcloud/1.0.0+1 (windows; 11)`
 - `<platform>`: android | windows | macos | linux
-- 网关校验: 以 `xlcloud/` 开头即放行(对应 `GW_ALLOWED_UA_PREFIX=xlcloud/`), 其余一律拒绝
+- 网关校验: 以 `NetFlow-xlcloud` 开头即放行(对应 `GW_ALLOWED_UA_PREFIX=NetFlow-xlcloud`), 其余一律拒绝
 - `<version>` 供服务端做最低版本 / 强制更新判断
 - 客户端里这串由 app 版本号 + 平台自动拼接, 全程固定不变
 - 注意: UA 可被伪造, 只是第一道粗筛; 真正的身份校验靠 `X-Sign` 签名(见 §2)
@@ -66,7 +66,7 @@ POST /internal/token/issue        (仅内网可达)
 ```
 GET /sub/<短token>
 Headers:
-  User-Agent : <见 §0, 如 xlcloud/1.0.0+1 (android; 14)>
+  User-Agent : <见 §0, 如 NetFlow-xlcloud/1.0.0+1 (android; 14)>
   X-Device-Id: <设备指纹>              # 匿名 hash, 见下
   X-Device-Name: <可选, 展示用>
   X-Platform : android|windows|macos|linux
