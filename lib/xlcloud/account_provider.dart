@@ -84,7 +84,7 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
 
   /// 登录/注册成功后调用：持久化 auth_data 并切换到已登录状态。
   Future<void> completeLogin(String authData) async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) {
       return;
     }
@@ -93,7 +93,7 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
   }
 
   Future<void> logout() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) {
       return;
     }
