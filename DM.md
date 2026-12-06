@@ -108,3 +108,5 @@
   - 注:enableV1Signing=true 在 minSdk24 下 AGP 仍只生成 V2(V1=false);V2 对 Android 7+ 足够,若仍有设备装不上再补 V1 或关 release R8。
   - **阶段一完成**:用户确认安装正常(targetSdk36+universal 修好)。
   - 阶段二:基础逻辑层完成(lib/xlcloud 的 oss_config/api_client/models/session),check 快速验证通过;build workflow 加 '!lib/xlcloud/**' 排除,纯逻辑改动不再触发完整编译。
+  - 去除原版免责声明弹窗(bootstrap.dart `_handlerDisclaimer` 直接返回 true,删配套代码/import)。
+  - 阶段二:登录/注册页 UI 就绪(lib/xlcloud/views/login_page.dart,标准组件,check 通过);**待接入启动流程**(riverpod provider 管理 config/client/session,未登录显示 LoginPage)。
