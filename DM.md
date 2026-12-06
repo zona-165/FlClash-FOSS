@@ -114,4 +114,5 @@
   - 阶段二:修复登录页灰屏——根因是 PrismApp 的 localizationsDelegates 缺 Material 本地化(release 下 Material 组件报错显示灰块);已全局补 GlobalMaterialLocalizations + GlobalCupertinoLocalizations.delegate。
   - 阶段二:邀请码/邮箱验证码跟随面板规则(is_invite_force/is_email_verify),面板关闭则客户端隐藏对应输入框。
   - **阶段二里程碑(用户确认):正常登录进主界面——「配置→连面板→登录认证→进应用」整条链路打通。**
-  - 待办(登录后):①把订阅接进内核(getSubscribe→写 FlClash profile)让能连代理;②隐藏订阅入口(配置页添加/导入、工具页);③我的页面(套餐/流量/邀请);④去掉工具页残留的"免责声明"入口;⑤美化登录页。
+  - 待办(登录后):①把订阅接进内核(getSubscribe→写 FlClash profile)让能连代理;②隐藏订阅入口(配置页添加/导入、工具页);③我的页面(套餐/流量/邀请);⑤美化登录页。
+  - 工具页清理:去掉「请求」导航项(按 PageLabel.requests 过滤)、去掉整个「其他」区(免责声明+关于+开发者)、常规页去掉「日志与诊断」区;新增「退出账号」(调 account_provider.logout,经 XlcloudGate 回登录页)。

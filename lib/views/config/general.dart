@@ -362,15 +362,6 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _logItems() {
-    return [
-      _appSettingToggle(
-        title: (l) => l.logcat,
-        select: (state) => state.openLogs,
-        update: (state, value) => state.copyWith(openLogs: value),
-      ),
-    ];
-  }
 
   @override
   Widget build(BuildContext context, ref) {
@@ -417,12 +408,6 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.core,
             spec: _generalOverrideSpec,
             items: _coreItems(),
-          ),
-          generateSection(
-            title: appLocalizations.logsAndDiagnostics,
-            items: _logItems(),
-            footer: appLocalizations.logcatDesc,
-            last: true,
           ),
         ],
       ),
