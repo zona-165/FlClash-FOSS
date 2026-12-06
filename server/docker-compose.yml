@@ -1,0 +1,87 @@
+services:
+  # ---------- 对外入口: 只暴露网关和管理面板, v2board 不出内网 ----------
+  nginx:
+    image: nginx:1.27-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - gateway
+      - admin
+    networks: [edge]
+
+  # ---------- 保护网关 (Go) ----------
+  gateway:
+    build: ./gateway
+    restart: always
+    env_file: .env
+    environment:
+      GW_LISTEN: ":8080"
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [edge, internal]
+
+  # ---------- 独立管理面板 (Go 后端 + 静态前端) ----------
+  admin:
+    build: ./admin
+    restart: always
+    env_file: .env
+    environment:
+      ADMIN_LISTEN: ":8090"
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [edge, internal]
+
+  # ---------- v2board 面板 (原版, 只在 internal 网络, 不对外) ----------
+  # 用官方/社区镜像或自行构建; 此处留占位, 按你选定的部署方式替换
+  v2board:
+    image: ghcr.io/v2board/v2board:latest   # 占位: 换成你实际使用的镜像或 build
+    restart: always
+    env_file: .env
+    volumes:
+      - ./v2board/.env:/www/.env
+      - v2board_storage:/www/storage
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [internal]          # 注意: 不挂 edge, 外网访问不到
+
+  # ---------- 数据库 ----------
+  mysql:
+    image: mysql:8.0
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro   # 首次启动自动建 gateway 库
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    networks: [internal]
+
+networks:
+  edge:       # 对外
+  internal:   # 内网, v2board 和 db 只在这里
+
+volumes:
+  mysql_data:
+  redis_data:
+  v2board_storage:
