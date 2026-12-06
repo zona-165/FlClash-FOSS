@@ -1,0 +1,77 @@
+name: build-android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'core/**'
+      - 'plugins/**'
+      - 'tool/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-android.yaml'
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  GO_VERSION: '1.27.1'
+  NDK_VERSION: r28c
+
+jobs:
+  android:
+    name: Build Android APK (星链云)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (含子模块)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      # 内核需要 CA bundle, 原版 CI 构建时下载; 这里取 curl.se 最新版
+      - name: Fetch CA certificates
+        run: |
+          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
+          mkdir -p "$(dirname "$bundle")"
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/cacert.pem"
+
+      # 未配置 keystore 时, release apk 自动用 debug 签名 (包名 com.xlcloud.app.dev), 可安装
+      - name: Build Android (debug-signed release)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: dart tool/package.dart android -v
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xlcloud-android-apk
+          path: ./dist
+          overwrite: true
