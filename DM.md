@@ -79,8 +79,8 @@
 - [ ] **阶段二 · 账号系统**
   - [x] 基础逻辑层(lib/xlcloud/):ConFigOss 加载 / v2board 客户端 / 数据模型 / 登录态存储
   - [x] 轻量 check 流程(dart analyze lib/xlcloud,数十秒,不触发完整编译)
-  - [ ] riverpod provider 集成 + 启动流程接入
-  - [ ] 登录/注册/改密码 UI
+  - [x] riverpod provider 集成 + 启动流程接入(强制登录门禁 XlcloudGate)
+  - [x] 登录/注册 UI 第一版(标准组件,待实测+美化);改密码 UI 待做
   - [ ] 我的页面(套餐/流量/邀请/公告)
   - [ ] 购买套餐/订单
 - [ ] **阶段三 · 隐藏入口 + 加固**:移除所有订阅入口、接保护网关、客户端加固、出站 UA 伪装
@@ -109,4 +109,5 @@
   - **阶段一完成**:用户确认安装正常(targetSdk36+universal 修好)。
   - 阶段二:基础逻辑层完成(lib/xlcloud 的 oss_config/api_client/models/session),check 快速验证通过;build workflow 加 '!lib/xlcloud/**' 排除,纯逻辑改动不再触发完整编译。
   - 去除原版免责声明弹窗(bootstrap.dart `_handlerDisclaimer` 直接返回 true,删配套代码/import)。
-  - 阶段二:登录/注册页 UI 就绪(lib/xlcloud/views/login_page.dart,标准组件,check 通过);**待接入启动流程**(riverpod provider 管理 config/client/session,未登录显示 LoginPage)。
+  - 阶段二:登录/注册页 UI 就绪(lib/xlcloud/views/login_page.dart,标准组件,check 通过)。
+  - 阶段二:接入启动流程——account_provider(AsyncNotifier,riverpod 3.x 注意用 asData?.value 而非 valueOrNull)+ login_gate 门禁,application.dart 入口 HomePage→XlcloudGate。**强制登录第一版包已出(3181586)**,待用户实测登录页显示与登录流程,可能需调样式/网络。
