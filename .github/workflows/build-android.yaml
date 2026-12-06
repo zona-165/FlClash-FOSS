@@ -65,8 +65,37 @@ jobs:
           mkdir -p "$(dirname "$bundle")"
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/cacert.pem"
 
-      # 未配置 keystore 时, release apk 自动用 debug 签名 (包名 com.xlcloud.app.dev), 可安装
-      - name: Build Android (debug-signed release)
+      # 固定 release 签名: keystore 由 Actions 缓存持久(不入库), 各版本签名一致、可覆盖更新。
+      # 包名 = com.xlcloud.app (无 .dev)。
+      # ⚠️ 缓存若过期(约 7 天无构建)会重新生成一次, 届时需重装一次;
+      #    正式发布应改用 GitHub secret 存正式 keystore。
+      - name: Cache signing keystore
+        id: keystore
+        uses: actions/cache@v4
+        with:
+          path: android/app/keystore.jks
+          key: android-signing-keystore-v1
+
+      - name: Generate keystore (first time only)
+        if: steps.keystore.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -v -keystore android/app/keystore.jks -storetype PKCS12 \
+            -storepass "$KS_PASS" -keypass "$KS_PASS" -alias xlcloud \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=XLCloud, O=XLCloud, C=CN"
+        env:
+          KS_PASS: xlcloud-signing
+
+      - name: Setup signing
+        run: |
+          {
+            echo "keyAlias=xlcloud"
+            echo "storePassword=$KS_PASS"
+            echo "keyPassword=$KS_PASS"
+          } >> android/local.properties
+        env:
+          KS_PASS: xlcloud-signing
+
+      - name: Build Android (release)
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: dart tool/package.dart android -v
@@ -80,6 +109,13 @@ jobs:
 
       - name: List dist
         run: ls -R dist
+
+      - name: Clean old release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api repos/${{ github.repository }}/releases/tags/android-test --jq '.assets[].id' 2>/dev/null || true)
+          for id in $ids; do gh api -X DELETE repos/${{ github.repository }}/releases/assets/$id || true; done
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
