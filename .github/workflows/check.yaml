@@ -1,0 +1,39 @@
+name: check
+
+# 轻量检查: 只分析星链云新增代码(lib/xlcloud)的语法与类型, 几分钟出结果,
+# 不编译 APK, 用于账号功能开发阶段快速验证。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/xlcloud/**'
+      - '.github/workflows/check.yaml'
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  analyze:
+    name: Analyze lib/xlcloud
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 只需要 prism_ui(Dart 插件, pub get 依赖), 不拉 Go 内核子模块以求快
+      - name: Init prism_ui submodule
+        run: git submodule update --init plugins/prism_ui
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Analyze xlcloud code
+        run: dart analyze lib/xlcloud
