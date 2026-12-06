@@ -110,4 +110,8 @@
   - 阶段二:基础逻辑层完成(lib/xlcloud 的 oss_config/api_client/models/session),check 快速验证通过;build workflow 加 '!lib/xlcloud/**' 排除,纯逻辑改动不再触发完整编译。
   - 去除原版免责声明弹窗(bootstrap.dart `_handlerDisclaimer` 直接返回 true,删配套代码/import)。
   - 阶段二:登录/注册页 UI 就绪(lib/xlcloud/views/login_page.dart,标准组件,check 通过)。
-  - 阶段二:接入启动流程——account_provider(AsyncNotifier,riverpod 3.x 注意用 asData?.value 而非 valueOrNull)+ login_gate 门禁,application.dart 入口 HomePage→XlcloudGate。**强制登录第一版包已出(3181586)**,待用户实测登录页显示与登录流程,可能需调样式/网络。
+  - 阶段二:接入启动流程——account_provider(AsyncNotifier,riverpod 3.x 注意用 asData?.value 而非 valueOrNull)+ login_gate 门禁,application.dart 入口 HomePage→XlcloudGate。
+  - 阶段二:修复登录页灰屏——根因是 PrismApp 的 localizationsDelegates 缺 Material 本地化(release 下 Material 组件报错显示灰块);已全局补 GlobalMaterialLocalizations + GlobalCupertinoLocalizations.delegate。
+  - 阶段二:邀请码/邮箱验证码跟随面板规则(is_invite_force/is_email_verify),面板关闭则客户端隐藏对应输入框。
+  - **阶段二里程碑(用户确认):正常登录进主界面——「配置→连面板→登录认证→进应用」整条链路打通。**
+  - 待办(登录后):①把订阅接进内核(getSubscribe→写 FlClash profile)让能连代理;②隐藏订阅入口(配置页添加/导入、工具页);③我的页面(套餐/流量/邀请);④去掉工具页残留的"免责声明"入口;⑤美化登录页。
