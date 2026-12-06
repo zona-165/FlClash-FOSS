@@ -93,3 +93,5 @@
   - 阶段一:第二次编译成功,apk(arm64/armv7/amd64)**已发布到 Releases**(tag android-test)。出包流水线打通。
   - 阶段一:Windows 便携版首次编译成功,zip **已发布**(tag windows-test)。
   - 阶段一:替换为星链云图标(自适应图标居中留安全区,圆/方/squircle 各形状完整)。
+  - 阶段一:带新图标 Android apk 编译成功并发布(commit e443198)。**阶段一出包目标达成**(Android+Windows 均可自动出包)。
+  - 待办:release 累积了多版本 asset(文件名含 commit hash),后续让 workflow 发布前清旧包。
