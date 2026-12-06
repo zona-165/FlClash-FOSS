@@ -8,8 +8,10 @@ import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/hotkey.dart';
+import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:fl_clash/xlcloud/account_provider.dart';
+import 'package:fl_clash/xlcloud/views/kernel_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,6 +58,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
         const _BackupItem(),
+        const _ResourcesItem(),
+        const _KernelItem(),
         const _AdvancedConfigItem(),
         const _GeneralItem(),
       ],
@@ -68,8 +72,13 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       Consumer(
         builder: (_, ref, _) {
           final state = ref.watch(moreToolsSelectorStateProvider);
+          const hidden = {
+            PageLabel.requests,
+            PageLabel.dns,
+            PageLabel.resources,
+          };
           final navigationItems = state.navigationItems
-              .where((item) => item.label != PageLabel.requests)
+              .where((item) => !hidden.contains(item.label))
               .toList();
           if (navigationItems.isEmpty) {
             return Container();
@@ -207,6 +216,32 @@ class _AdvancedConfigItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.wrench),
       title: Text(context.appLocalizations.advancedConfig),
       widget: const AdvancedConfigView(),
+    );
+  }
+}
+
+class _KernelItem extends StatelessWidget {
+  const _KernelItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.cpu),
+      title: const Text('内核'),
+      widget: const KernelView(),
+    );
+  }
+}
+
+class _ResourcesItem extends StatelessWidget {
+  const _ResourcesItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.resources),
+      title: Text(context.appLocalizations.resources),
+      widget: const ResourcesView(),
     );
   }
 }
