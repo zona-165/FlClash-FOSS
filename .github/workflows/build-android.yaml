@@ -93,6 +93,28 @@ jobs:
           XLCLOUD_KEY_PASSWORD: xlcloud-signing
         run: dart tool/package.dart android --arch universal -v
 
+      # universal 合并打包会破坏 gradle 阶段的 V1(JAR)签名(只剩 V2 有效),
+      # 原生 Android 安装器见到失效的 V1 残留会报「应用程序档案发生问题」拒装。
+      # 对最终产物重新 zipalign + apksigner 签名(V1/V2/V3 全开),确保可安装。
+      - name: Re-sign final APK
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls dist/*.apk 2>/dev/null | head -1)
+          echo "re-signing $APK with $BT"
+          "$BT/zipalign" -f -p 4 "$APK" "$APK.aligned"
+          mv "$APK.aligned" "$APK"
+          "$BT/apksigner" sign \
+            --ks android/app/keystore.jks \
+            --ks-key-alias xlcloud \
+            --ks-pass pass:xlcloud-signing \
+            --key-pass pass:xlcloud-signing \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            "$APK"
+          rm -f "$APK.idsig"
+
       - name: Inspect APK (包名/签名诊断)
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -126,8 +148,8 @@ jobs:
           tag_name: android-test
           name: 星链云 Android 测试包 (阶段一)
           body: |
-            调试签名测试包,包名 com.xlcloud.app.dev,仅用于验证安装与界面(当前仍是原版 UI,账号/隐藏入口在阶段二三)。
-            由 GitHub Actions 自动构建,每次更新覆盖此发布。
+            星链云 Android 测试包,包名 com.xlcloud.app,universal 全架构单包,可与原版 FlClash 共存。
+            由 GitHub Actions 自动构建并重新签名(V1+V2+V3),每次更新覆盖此发布。
           files: |
             dist/*.apk
             dist/**/*.apk
