@@ -100,7 +100,8 @@ jobs:
           echo "APK = $APK"
           "$BT/aapt" dump badging "$APK" 2>/dev/null | grep -E "^package:|sdkVersion:|targetSdkVersion:|application-label:" | head
           echo "--- signer ---"
-          "$BT/apksigner" verify --print-certs "$APK" 2>&1 | grep -iE "Signer #1|SHA-256|DN:" | head
+          "$BT/apksigner" verify -v "$APK" 2>&1 | grep -iE "Verified using|Number of signers" | head
+          "$BT/apksigner" verify --print-certs "$APK" 2>&1 | grep -iE "Signer|SHA-256|DN:" | head
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
