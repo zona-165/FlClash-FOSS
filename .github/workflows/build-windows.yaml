@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - '!lib/xlcloud/**'   # 纯逻辑未接入 app 前只走快速 check
       - 'windows/**'
       - 'core/**'
       - 'plugins/**'

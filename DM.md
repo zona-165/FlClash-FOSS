@@ -76,7 +76,13 @@
   - [ ] Windows 品牌化字符串(窗口标题/产物名 FlClash→星链云)
   - [x] GitHub Actions 出包流水线:编译成功 + 自动发布到 Releases(tag android-test, 3 个 ABI)
   - [ ] 产物文件名改为星链云(当前仍为 FlClash-*.apk)
-- [ ] **阶段二 · 账号系统**:接入 ConFigOss、登录/注册/改密码/邀请码、对接 v2board
+- [ ] **阶段二 · 账号系统**
+  - [x] 基础逻辑层(lib/xlcloud/):ConFigOss 加载 / v2board 客户端 / 数据模型 / 登录态存储
+  - [x] 轻量 check 流程(dart analyze lib/xlcloud,数十秒,不触发完整编译)
+  - [ ] riverpod provider 集成 + 启动流程接入
+  - [ ] 登录/注册/改密码 UI
+  - [ ] 我的页面(套餐/流量/邀请/公告)
+  - [ ] 购买套餐/订单
 - [ ] **阶段三 · 隐藏入口 + 加固**:移除所有订阅入口、接保护网关、客户端加固、出站 UA 伪装
 - [ ] **阶段四 · 完善**:我的页面各功能、更新检查、客服
 
@@ -100,3 +106,5 @@
   - 修复:安装失败("未安装应用程序")——诊断(workflow Inspect APK 步骤)确认包名/签名正常,真因是 targetSdk=37(非正式版本号,部分设备拒装),已降至 36。
   - 改为单个 universal 全兼容 APK(约 138MB,含所有 ABI),一个包通装;签名读取改走环境变量(防 Flutter 覆盖 local.properties)。
   - 注:enableV1Signing=true 在 minSdk24 下 AGP 仍只生成 V2(V1=false);V2 对 Android 7+ 足够,若仍有设备装不上再补 V1 或关 release R8。
+  - **阶段一完成**:用户确认安装正常(targetSdk36+universal 修好)。
+  - 阶段二:基础逻辑层完成(lib/xlcloud 的 oss_config/api_client/models/session),check 快速验证通过;build workflow 加 '!lib/xlcloud/**' 排除,纯逻辑改动不再触发完整编译。
