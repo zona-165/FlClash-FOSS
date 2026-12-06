@@ -88,7 +88,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
         if (plan.prices[entry.key] != null) entry.key,
     ];
     if (periods.isEmpty) {
-      dialogs.showBanner('该套餐暂不可购买', level: BannerLevel.error);
+      dialogs.showBanner('该套餐暂不可购买');
       return;
     }
     String? period = periods.first;
@@ -100,7 +100,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
     try {
       final tradeNo = await api.saveOrder(planId: plan.id, period: period);
       if (tradeNo.isEmpty) {
-        dialogs.showBanner('下单失败，请稍后重试', level: BannerLevel.error);
+        dialogs.showBanner('下单失败，请稍后重试');
         return;
       }
       final methods = await api.getPaymentMethods();
@@ -115,7 +115,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
       final result = await api.checkoutOrder(tradeNo: tradeNo, method: method);
       await _handleCheckout(result);
     } catch (error) {
-      dialogs.showBanner('购买失败：$error', level: BannerLevel.error);
+      dialogs.showBanner('购买失败：$error');
     }
   }
 
@@ -134,7 +134,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
         return;
       }
     }
-    dialogs.showBanner('订单已创建，请前往收银台完成支付', level: BannerLevel.info);
+    dialogs.showBanner('订单已创建，请前往收银台完成支付');
   }
 
   Future<String?> _pickPeriod(Plan plan, List<String> periods) {

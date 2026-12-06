@@ -80,7 +80,7 @@ class XlcloudAccountNotifier extends AsyncNotifier<XlcloudAccountState> {
     }
 
     if (session.isLoggedIn) {
-      Future.microtask(syncSubscriptionIfPurchased);
+      unawaited(Future.microtask(syncSubscriptionIfPurchased));
     }
 
     return XlcloudAccountState(
