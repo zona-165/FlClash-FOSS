@@ -73,7 +73,8 @@
   - [x] Android 品牌化(名字=星链云 / 包名=com.xlcloud.app / v1.0.0+1)
   - [ ] 图标替换(用 ConFigOss 图标)
   - [ ] Windows 品牌化
-  - [ ] GitHub Actions 出包流水线(编译 → 出第一个可安装测试包) ← 进行中
+  - [x] GitHub Actions 出包流水线:编译成功 + 自动发布到 Releases(tag android-test, 3 个 ABI)
+  - [ ] 产物文件名改为星链云(当前仍为 FlClash-*.apk)
 - [ ] **阶段二 · 账号系统**:接入 ConFigOss、登录/注册/改密码/邀请码、对接 v2board
 - [ ] **阶段三 · 隐藏入口 + 加固**:移除所有订阅入口、接保护网关、客户端加固、出站 UA 伪装
 - [ ] **阶段四 · 完善**:我的页面各功能、更新检查、客服
@@ -88,3 +89,4 @@
   - 阶段一:导入 FlClash 基座(concord-net v0.9.5)到仓库根,子模块(Clash.Meta/prism_ui)改 HTTPS。
   - 阶段一:Android 品牌化(星链云 / com.xlcloud.app / v1.0.0+1)。
   - 阶段一:出包 GitHub Actions **首次编译成功**(17m56s);配置自动发布 apk 到 Releases。
+  - 阶段一:第二次编译成功,apk(arm64/armv7/amd64)**已发布到 Releases**(tag android-test)。出包流水线打通。
