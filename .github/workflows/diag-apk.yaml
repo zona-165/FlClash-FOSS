@@ -1,0 +1,83 @@
+name: diag-apk
+
+# 安装失败诊断：对比能装的旧包与装不上的新包，并在模拟器上实装取精确错误码。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch APKs
+        run: |
+          set -e
+          mkdir -p apks tmp
+          gh run download 47657897975 -R "$REPO" -n xlcloud-android-apk -D tmp/good
+          gh run download 47661020565 -R "$REPO" -n xlcloud-android-apk -D tmp/bad
+          gh release download android-test -R "$REPO" -p '*.apk' -D tmp/latest
+          cp "$(ls tmp/good/*.apk | head -1)" apks/good-113943c.apk
+          cp "$(ls tmp/bad/*.apk | head -1)" apks/bad-3c40931.apk
+          cp "$(ls tmp/latest/*.apk | head -1)" apks/latest.apk
+          ls -la apks
+
+      - name: Static checks
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in apks/*.apk; do
+            echo "================ $f ================"
+            echo "--- badging"
+            "$BT/aapt2" dump badging "$f" 2>&1 | grep -E "^package:|sdkVersion|targetSdk|native-code|application-label:" || true
+            echo "--- apksigner"
+            "$BT/apksigner" verify -v --print-certs "$f" 2>&1 | grep -E "Verified using|SHA-256|WARNING|ERROR|DOES NOT" | head -20 || true
+            echo "--- zipalign -c -P 16"
+            "$BT/zipalign" -c -P 16 -v 4 "$f" 2>&1 | tail -3 || true
+            echo "--- entries"
+            unzip -Z1 "$f" | sort > "$f.list"
+            wc -l < "$f.list"
+          done
+          echo "======== entries only in good (vs bad) ========"
+          comm -23 apks/good-113943c.apk.list apks/bad-3c40931.apk.list | head -50
+          echo "======== entries only in bad (vs good) ========"
+          comm -13 apks/good-113943c.apk.list apks/bad-3c40931.apk.list | head -50
+          echo "======== AndroidManifest diff (good vs bad) ========"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml apks/good-113943c.apk > good.xml 2>&1 || true
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml apks/bad-3c40931.apk > bad.xml 2>&1 || true
+          diff good.xml bad.xml | head -80 || true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator install test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install apks/good-113943c.apk 2>&1 | tee good.txt || true
+            adb uninstall com.xlcloud.app || true
+            adb install apks/bad-3c40931.apk 2>&1 | tee bad.txt || true
+            adb uninstall com.xlcloud.app || true
+            adb install apks/latest.apk 2>&1 | tee latest.txt || true
+            adb logcat -d | grep -iE "PackageManager|PackageInstaller|INSTALL_|parse" | tail -60 || true
+
+      - name: Publish diag APKs
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-diag
+          name: 安装诊断包
+          body: |
+            good-113943c = 之前能装的版本；bad-3c40931 = 第一个报错版本；latest = 最新版。
+          files: apks/*.apk
+          prerelease: true
