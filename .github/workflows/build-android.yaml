@@ -102,6 +102,10 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           APK=$(ls dist/*.apk 2>/dev/null | head -1)
           echo "re-signing $APK with $BT"
+          # 剥掉 gradle/打包阶段残留的 V1(JAR)签名文件。universal 合并后它们
+          # 不覆盖全部条目(不完整),原生安装器见不完整 V1 会报「档案发生问题」。
+          # minSdk=24(Android 7+)只需 V2,改为仅签 V2/V3、不要 V1。
+          zip -q -d "$APK" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' 2>/dev/null || true
           "$BT/zipalign" -f -p 4 "$APK" "$APK.aligned"
           mv "$APK.aligned" "$APK"
           "$BT/apksigner" sign \
@@ -109,7 +113,7 @@ jobs:
             --ks-key-alias xlcloud \
             --ks-pass pass:xlcloud-signing \
             --key-pass pass:xlcloud-signing \
-            --v1-signing-enabled true \
+            --v1-signing-enabled false \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
             "$APK"
