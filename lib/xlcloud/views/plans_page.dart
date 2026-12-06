@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/ui/ui.dart' show Scaffold, AppShape, AppCorner;
 import 'package:flutter/material.dart' hide Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
