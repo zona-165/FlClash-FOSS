@@ -150,13 +150,15 @@ class _LoginPageState extends State<LoginPage> {
                       ],
                     ),
                   ],
-                  if (_isRegister) ...[
+                  // 邀请码仅在面板开启强制邀请(is_invite_force)时显示；
+                  // 面板关闭邀请功能时，客户端这里也不显示。
+                  if (_isRegister && widget.inviteForce) ...[
                     const SizedBox(height: 16),
                     TextField(
                       controller: _inviteController,
-                      decoration: InputDecoration(
-                        labelText: widget.inviteForce ? '邀请码（必填）' : '邀请码（选填）',
-                        border: const OutlineInputBorder(),
+                      decoration: const InputDecoration(
+                        labelText: '邀请码（必填）',
+                        border: OutlineInputBorder(),
                       ),
                     ),
                   ],
