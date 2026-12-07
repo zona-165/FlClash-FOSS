@@ -1,0 +1,50 @@
+name: slim-apk
+
+# 从最新 universal 包裁出只含 arm64-v8a 的包(同一签名),用于真机安装对照。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  slim:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Restore signing keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: android/app/keystore.jks
+          key: android-signing-keystore-v1
+          fail-on-cache-miss: true
+
+      - name: Build arm64-only APK
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          gh release download android-test -R "$REPO" -p '*.apk' -D src
+          SRC=$(ls src/*.apk | head -1)
+          cp "$SRC" work.apk
+          zip -q -d work.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*' 'lib/x86/*' \
+            'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' || true
+          "$BT/zipalign" -f -P 16 4 work.apk aligned.apk
+          "$BT/apksigner" sign \
+            --ks android/app/keystore.jks --ks-key-alias xlcloud \
+            --ks-pass pass:xlcloud-signing --key-pass pass:xlcloud-signing \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            aligned.apk
+          mkdir -p out
+          mv aligned.apk "out/xlcloud-arm64-$(basename "$SRC" | grep -oE '[0-9a-f]{7}' | tail -1).apk"
+          "$BT/apksigner" verify -v --print-certs out/*.apk | grep -E "Verified using v[23] |certificate SHA-256"
+          "$BT/aapt2" dump badging out/*.apk | grep -E "^package:|native-code"
+          ls -la out
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-diag
+          files: out/*.apk
+          prerelease: true
