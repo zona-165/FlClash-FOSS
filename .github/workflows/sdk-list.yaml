@@ -11,5 +11,5 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
           "$SDKM" --list --channel=3 > list.txt 2>&1 || true
           wc -l list.txt
-          grep -iE "android-3[6-9]|android-CANARY" list.txt | grep -iE "system-images|platforms" | sed 's/|.*//' | sort -u | head -60
+          grep -E "system-images;android-37" list.txt | sed "s/|.*//" | sort -u
           tail -5 list.txt
