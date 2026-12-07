@@ -119,6 +119,6 @@
   - **底部「配置」tab 换成「套餐」**:导航 PageLabel.profiles 的 builder 改为 PlansView(lib/xlcloud/views/plans_page.dart),图标换 layers,文案改「套餐」(l10n_labels)。原配置/订阅导入入口从主界面移除(隐藏订阅入口)。
   - 套餐页:拉取 /user/plan/fetch 展示套餐卡(名称/价格/流量/设备/说明),购买走 /user/order/save → getPaymentMethod → /user/order/checkout;余额支付即时同步,在线支付用 url_launcher 打开收银台。
   - **订阅自动注入**:登录成功或已登录启动时,若账号有有效套餐(plan_id 且未过期),自动 getSubscribe→installXlcloudSubscription 写入内核(不跳转配置页),代理页即出现节点。购买成功后 forceResyncSubscription 立即刷新。
-  - **修复安装失败「档案发生问题」**:根因是 universal 合并打包破坏了 gradle 的 V1(JAR)签名(apksigner 实测 V1=false/V2=true),原生 Android 安装器拒装。CI 产包后加 zipalign + apksigner 重新签名(V1/V2/V3 全开),同一 keystore 证书不变、可覆盖更新。
+  - 安装失败「档案发生问题」排查:CI 产包后改为剥离 V1 残留、apksigner 仅签 V2/V3(同一 keystore,证书 f3ce76… 不变)。模拟器 adb 实装验证:Android 9 / 14 / 16 / 17.0 / 17.2(Play+16KB 页)全部安装成功,原生库 16KB 对齐合格 → 包本身没问题,用户真机(Android 17)仍装不上,原因在手机安装路径一侧,待用户提供机型/系统版本/进阶保护设置继续查。发布仍只出单个 universal 包。
   - 工具页再清理:删「DNS 查询」(PageLabel.dns 过滤),「资源」从顶部动态区挪到「设置」区(_ResourcesItem)。
   - **工具页新增「内核」入口**(lib/xlcloud/views/kernel_page.dart):①检查更新——打 GitHub API 取 MetaCubeX/mihomo 最新内核版本 + 本仓库 android-test 最新 App 构建,展示并给「下载最新 App」(Android 内核编进 libclash.so,随 App 更新);②更新 GEO 数据——geoResourceActionProvider 更新 geoip/geosite/mmdb/asn(源 MetaCubeX),完成后 restartVpn 重启内核生效。
