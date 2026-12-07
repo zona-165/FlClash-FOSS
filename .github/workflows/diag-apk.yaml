@@ -15,12 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - api: 28
-            target: default
-          - api: 37
+          - api: '37.0'
             target: google_apis
-          - api: 37
-            target: google_apis_ps16k
+          - api: '37.2'
+            target: google_apis_playstore_ps16k
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -75,6 +73,7 @@ jobs:
           target: ${{ matrix.target }}
           disable-animations: true
           script: |
+            adb shell getprop ro.build.version.release; adb shell getconf PAGE_SIZE
             adb install apks/good-113943c.apk 2>&1 | tee good.txt || true
             adb uninstall com.xlcloud.app || true
             adb install apks/bad-3c40931.apk 2>&1 | tee bad.txt || true
@@ -83,7 +82,7 @@ jobs:
             adb logcat -d | grep -iE "PackageManager|PackageInstaller|INSTALL_|parse" | tail -60 || true
 
       - name: Publish diag APKs
-        if: matrix.api == 28
+        if: matrix.api == '37.0'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-diag
