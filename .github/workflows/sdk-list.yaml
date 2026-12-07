@@ -1,0 +1,10 @@
+name: sdk-list
+on:
+  workflow_dispatch:
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --list --channel=3 2>/dev/null | grep -iE "system-images;android-(3[6-9]|Baklava|Cinnamon)|platforms;android-(3[6-9])" | sort -u
