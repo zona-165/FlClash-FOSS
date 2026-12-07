@@ -6,5 +6,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --list --channel=3 2>/dev/null | grep -iE "system-images;android-(3[6-9]|Baklava|Cinnamon)|platforms;android-(3[6-9])" | sort -u
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --list --channel=3 > list.txt 2>&1 || true
+          wc -l list.txt
+          grep -iE "android-3[6-9]|android-CANARY" list.txt | grep -iE "system-images|platforms" | sed 's/|.*//' | sort -u | head -60
+          tail -5 list.txt
